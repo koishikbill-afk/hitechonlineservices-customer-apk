@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hi-Tech Online Services</string>
+    <string name="customer_url">https://bill.hitechisp.com/customer_login.php</string>
+    <string name="staff_url">https://bill.hitechisp.com/login.php</string>
+    <string name="default_mode">customer</string>
+</resources>
