@@ -18,7 +18,16 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: gradle
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
 
       - name: Grant execute permission for gradlew
         run: |
@@ -26,13 +35,22 @@ jobs:
             chmod +x ./gradlew
           fi
 
-      - name: Build APK with Gradle
+      - name: Build APK with retry on 429 rate limit
         run: |
-          if [ -f "./gradlew" ]; then
-            ./gradlew assembleDebug
-          else
-            gradle assembleDebug
+          CMD="./gradlew assembleDebug --no-daemon"
+          if [ ! -f "./gradlew" ]; then
+            CMD="gradle assembleDebug --no-daemon"
           fi
+
+          for i in 1 2 3 4 5; do
+            echo "Build attempt $i..."
+            if $CMD; then
+              exit 0
+            fi
+            echo "Attempt $i failed. Waiting 15 seconds before retry..."
+            sleep 15
+          done
+          exit 1
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
